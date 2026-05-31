@@ -19,13 +19,39 @@ use Symfony\Component\HttpFoundation\Response;
 
 class AttendanceController extends Controller
 {
-    public function today(): View
+    public function today(Request $request): View
     {
-        $today = now()->toDateString();
-        $employees = Employee::with(['user', 'department', 'shift'])->where('status', 'active')->orderBy('employee_code')->get();
-        $attendances = Attendance::whereDate('attendance_date', $today)->get()->keyBy('user_id');
+        $date = $request->date ?: now()->toDateString();
+        $employees = Employee::with(['user', 'department', 'shift'])
+            ->where('status', 'active')
+            ->when($request->department_id, fn ($query, $value) => $query->where('department_id', $value))
+            ->orderBy('employee_code')
+            ->get();
+        $attendances = Attendance::whereDate('attendance_date', $date)
+            ->whereIn('user_id', $employees->pluck('user_id'))
+            ->get()
+            ->keyBy('user_id');
 
-        return view('admin.attendances.today', compact('employees', 'attendances'));
+        if ($request->status) {
+            $employees = $employees->filter(function (Employee $employee) use ($attendances, $request): bool {
+                $status = $attendances->get($employee->user_id)?->status ?? 'absent';
+
+                return $status === $request->status;
+            });
+        }
+
+        return view('admin.attendances.today', [
+            'employees' => $employees,
+            'attendances' => $attendances,
+            'departments' => Department::orderBy('name')->get(),
+            'date' => $date,
+            'summary' => [
+                'present' => $attendances->where('status', 'present')->count(),
+                'late' => $attendances->where('status', 'late')->count(),
+                'leave' => $attendances->whereIn('status', ['permission', 'sick', 'leave'])->count(),
+                'absent' => max(0, $employees->count() - $attendances->count()),
+            ],
+        ]);
     }
 
     public function reports(Request $request): View
@@ -36,6 +62,12 @@ class AttendanceController extends Controller
             'departments' => Department::orderBy('name')->get(),
             'shifts' => Shift::orderBy('name')->get(),
             'filters' => $request->all(),
+            'summary' => [
+                'present' => (clone $this->reportQuery($request))->where('status', 'present')->count(),
+                'late' => (clone $this->reportQuery($request))->where('status', 'late')->count(),
+                'leave' => (clone $this->reportQuery($request))->whereIn('status', ['permission', 'sick', 'leave'])->count(),
+                'absent' => (clone $this->reportQuery($request))->where('status', 'absent')->count(),
+            ],
         ]);
     }
 

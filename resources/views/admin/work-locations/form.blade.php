@@ -1,22 +1,27 @@
 <x-layouts.admin title="Form Lokasi" heading="{{ $location ? 'Edit Lokasi Kantor' : 'Tambah Lokasi Kantor' }}">
-    <form method="POST" action="{{ $location ? route('admin.work-locations.update', $location) : route('admin.work-locations.store') }}" class="grid gap-6 lg:grid-cols-2">
+    <x-page-header title="{{ $location ? 'Edit Lokasi Kantor' : 'Tambah Lokasi Kantor' }}" subtitle="Koordinat dan radius lokasi dipakai DIRA untuk menentukan valid atau tidaknya absensi karyawan." />
+
+    <form method="POST" action="{{ $location ? route('admin.work-locations.update', $location) : route('admin.work-locations.store') }}" class="grid gap-6 lg:grid-cols-[0.95fr_1.05fr]">
         @csrf @if($location) @method('PUT') @endif
         <x-card>
-            <div class="space-y-4">
-                <label class="block text-sm font-semibold">Nama<input name="name" value="{{ old('name', $location?->name) }}" required class="mt-1 w-full rounded-md border-slate-300 text-sm shadow-sm"></label>
-                <label class="block text-sm font-semibold">Alamat<textarea name="address" rows="3" class="mt-1 w-full rounded-md border-slate-300 text-sm shadow-sm">{{ old('address', $location?->address) }}</textarea></label>
+            <div class="space-y-5">
+                <label class="dira-label">Nama lokasi<input name="name" value="{{ old('name', $location?->name) }}" required class="dira-field mt-2" placeholder="Kantor Utama DIRA"></label>
+                <label class="dira-label">Alamat<textarea name="address" rows="4" class="dira-field mt-2" placeholder="Alamat lengkap lokasi kerja">{{ old('address', $location?->address) }}</textarea></label>
                 <div class="grid gap-4 sm:grid-cols-2">
-                    <label class="block text-sm font-semibold">Latitude<input id="latitude" name="latitude" value="{{ old('latitude', $location?->latitude ?? '-6.2000000') }}" required class="mt-1 w-full rounded-md border-slate-300 text-sm shadow-sm"></label>
-                    <label class="block text-sm font-semibold">Longitude<input id="longitude" name="longitude" value="{{ old('longitude', $location?->longitude ?? '106.8166660') }}" required class="mt-1 w-full rounded-md border-slate-300 text-sm shadow-sm"></label>
+                    <label class="dira-label">Latitude<input id="latitude" name="latitude" value="{{ old('latitude', $location?->latitude ?? '-6.2000000') }}" required class="dira-field mt-2"></label>
+                    <label class="dira-label">Longitude<input id="longitude" name="longitude" value="{{ old('longitude', $location?->longitude ?? '106.8166660') }}" required class="dira-field mt-2"></label>
                 </div>
-                <label class="block text-sm font-semibold">Radius meter<input type="number" min="10" name="radius" value="{{ old('radius', $location?->radius ?? 100) }}" required class="mt-1 w-full rounded-md border-slate-300 text-sm shadow-sm"></label>
-                <label class="flex items-center gap-2 text-sm font-semibold"><input type="checkbox" name="is_active" value="1" @checked(old('is_active', $location?->is_active ?? true)) class="rounded border-slate-300 text-indigo-600"> Aktif</label>
-                <div class="flex justify-end gap-3"><a href="{{ route('admin.work-locations.index') }}" class="rounded-md border px-4 py-2 text-sm font-semibold">Batal</a><button class="rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white">Simpan</button></div>
+                <label class="dira-label">Radius validasi (meter)<input type="number" min="10" name="radius" value="{{ old('radius', $location?->radius ?? 100) }}" required class="dira-field mt-2"><span class="mt-2 block text-xs font-medium text-slate-500">Radius menentukan apakah lokasi karyawan dianggap valid atau perlu review admin.</span></label>
+                <label class="flex items-center gap-3 rounded-2xl bg-slate-50 p-4 text-sm font-bold"><input type="checkbox" name="is_active" value="1" @checked(old('is_active', $location?->is_active ?? true)) class="rounded border-slate-300 text-indigo-600"> Aktifkan lokasi ini</label>
+                <div class="flex justify-end gap-3"><x-button :href="route('admin.work-locations.index')" variant="secondary">Batal</x-button><x-button>Simpan Lokasi</x-button></div>
             </div>
         </x-card>
         <x-card>
-            <h2 class="mb-3 font-bold">Preview Peta</h2>
-            <div id="map" class="h-96 rounded-lg border border-slate-200"></div>
+            <div class="mb-4">
+                <h2 class="text-lg font-black">Preview Map</h2>
+                <p class="mt-1 text-sm text-slate-500">Geser marker untuk memperbarui latitude dan longitude.</p>
+            </div>
+            <div id="map" class="h-[28rem] rounded-3xl border border-slate-200"></div>
         </x-card>
     </form>
     @push('scripts')

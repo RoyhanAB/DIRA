@@ -1,23 +1,58 @@
 <x-layouts.admin title="Laporan Absensi" heading="Laporan Absensi">
+    <x-page-header title="Laporan Absensi" subtitle="Filter data kehadiran, baca ringkasan, lalu ekspor laporan DIRA ke Excel atau PDF.">
+        <x-slot:action>
+            <div class="flex flex-wrap gap-2">
+                <x-button :href="route('admin.attendances.export-excel', request()->query())" variant="success">
+                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 21h16"/></svg>
+                    Export Excel
+                </x-button>
+                <x-button :href="route('admin.attendances.export-pdf', request()->query())" variant="danger">
+                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 20V4h8l4 4v12H6Zm8-16v5h5"/></svg>
+                    Export PDF
+                </x-button>
+            </div>
+        </x-slot:action>
+    </x-page-header>
+
+    <div class="mb-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        @foreach ([['Total hadir', $summary['present'], 'present'], ['Terlambat', $summary['late'], 'late'], ['Izin', $summary['leave'], 'permission'], ['Tidak hadir', $summary['absent'], 'absent']] as [$label, $value, $status])
+            <x-card><p class="text-sm font-bold text-slate-500">{{ $label }}</p><div class="mt-3 flex items-end justify-between"><p class="text-3xl font-black">{{ $value }}</p><x-status-badge :status="$status" /></div></x-card>
+        @endforeach
+    </div>
+
     <x-card class="mb-5">
-        <form method="GET" class="grid gap-3 md:grid-cols-6">
-            <input type="date" name="start_date" value="{{ request('start_date') }}" class="rounded-md border-slate-300 text-sm shadow-sm">
-            <input type="date" name="end_date" value="{{ request('end_date') }}" class="rounded-md border-slate-300 text-sm shadow-sm">
-            <select name="user_id" class="rounded-md border-slate-300 text-sm shadow-sm"><option value="">Semua karyawan</option>@foreach($employees as $employee)<option value="{{ $employee->id }}" @selected(request('user_id') == $employee->id)>{{ $employee->name }}</option>@endforeach</select>
-            <select name="department_id" class="rounded-md border-slate-300 text-sm shadow-sm"><option value="">Semua divisi</option>@foreach($departments as $department)<option value="{{ $department->id }}" @selected(request('department_id') == $department->id)>{{ $department->name }}</option>@endforeach</select>
-            <select name="status" class="rounded-md border-slate-300 text-sm shadow-sm"><option value="">Semua status</option>@foreach(['present','late','absent','permission','sick','leave','pending_review','outside_radius'] as $status)<option value="{{ $status }}" @selected(request('status') === $status)>{{ str($status)->replace('_',' ')->title() }}</option>@endforeach</select>
-            <button class="rounded-md bg-slate-950 px-4 py-2 text-sm font-semibold text-white">Filter</button>
+        <form method="GET" class="grid gap-3 md:grid-cols-3 xl:grid-cols-6">
+            <label class="dira-label">Mulai<input type="date" name="start_date" value="{{ request('start_date') }}" class="dira-field mt-2"></label>
+            <label class="dira-label">Selesai<input type="date" name="end_date" value="{{ request('end_date') }}" class="dira-field mt-2"></label>
+            <label class="dira-label">Karyawan<select name="user_id" class="dira-field mt-2"><option value="">Semua</option>@foreach($employees as $employee)<option value="{{ $employee->id }}" @selected(request('user_id') == $employee->id)>{{ $employee->name }}</option>@endforeach</select></label>
+            <label class="dira-label">Divisi<select name="department_id" class="dira-field mt-2"><option value="">Semua</option>@foreach($departments as $department)<option value="{{ $department->id }}" @selected(request('department_id') == $department->id)>{{ $department->name }}</option>@endforeach</select></label>
+            <label class="dira-label">Status<select name="status" class="dira-field mt-2"><option value="">Semua</option>@foreach(['present','late','absent','permission','sick','leave','pending_review','outside_radius'] as $status)<option value="{{ $status }}" @selected(request('status') === $status)>{{ str($status)->replace('_',' ')->title() }}</option>@endforeach</select></label>
+            <div class="flex items-end"><x-button variant="dark" class="w-full">Filter</x-button></div>
         </form>
-        <div class="mt-4 flex flex-wrap gap-2">
-            <a href="{{ route('admin.attendances.export-excel', request()->query()) }}" class="rounded-md bg-emerald-600 px-4 py-2 text-sm font-semibold text-white">Export Excel</a>
-            <a href="{{ route('admin.attendances.export-pdf', request()->query()) }}" class="rounded-md bg-red-600 px-4 py-2 text-sm font-semibold text-white">Export PDF</a>
-        </div>
     </x-card>
 
-    <x-card>
-        <div class="overflow-x-auto"><table class="min-w-full divide-y divide-slate-200 text-sm">
-            <thead class="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500"><tr><th class="px-3 py-3">Nama</th><th class="px-3 py-3">Tanggal</th><th class="px-3 py-3">Shift</th><th class="px-3 py-3">Masuk</th><th class="px-3 py-3">Keluar</th><th class="px-3 py-3">Status</th><th class="px-3 py-3">Lokasi</th><th class="px-3 py-3">Jarak</th><th class="px-3 py-3">Total</th><th class="px-3 py-3">Keterangan</th></tr></thead>
-            <tbody class="divide-y divide-slate-100">@forelse($attendances as $attendance)<tr><td class="px-3 py-3 font-bold">{{ $attendance->user->name }}</td><td class="px-3 py-3">{{ $attendance->attendance_date->format('d M Y') }}</td><td class="px-3 py-3">{{ $attendance->shift?->name ?? '-' }}</td><td class="px-3 py-3">{{ $attendance->check_in_time?->format('H:i') ?? '-' }}</td><td class="px-3 py-3">{{ $attendance->check_out_time?->format('H:i') ?? '-' }}</td><td class="px-3 py-3"><x-status-badge :status="$attendance->status" /></td><td class="px-3 py-3"><x-status-badge :status="$attendance->location_status" /></td><td class="px-3 py-3">{{ $attendance->check_in_distance ? $attendance->check_in_distance.' m' : '-' }}</td><td class="px-3 py-3">{{ $attendance->total_work_minutes ? floor($attendance->total_work_minutes / 60).'j '.($attendance->total_work_minutes % 60).'m' : '-' }}</td><td class="px-3 py-3">{{ $attendance->admin_note ?: '-' }}</td></tr>@empty<tr><td colspan="10" class="px-3 py-6"><x-empty-state title="Data laporan belum tersedia" /></td></tr>@endforelse</tbody>
-        </table></div><div class="mt-4">{{ $attendances->links() }}</div>
-    </x-card>
+    <x-table-wrapper>
+        <table class="dira-table">
+            <thead><tr><th>Nama</th><th>Tanggal</th><th>Shift</th><th>Masuk</th><th>Keluar</th><th>Status</th><th>Lokasi</th><th>Jarak</th><th>Total</th><th>Keterangan</th></tr></thead>
+            <tbody>
+                @forelse($attendances as $attendance)
+                    <tr>
+                        <td><div class="flex items-center gap-3"><x-avatar-initials :name="$attendance->user->name" size="sm" /><span class="font-black">{{ $attendance->user->name }}</span></div></td>
+                        <td>{{ $attendance->attendance_date->format('d M Y') }}</td>
+                        <td>{{ $attendance->shift?->name ?? '-' }}</td>
+                        <td>{{ $attendance->check_in_time?->format('H:i') ?? '-' }}</td>
+                        <td>{{ $attendance->check_out_time?->format('H:i') ?? '-' }}</td>
+                        <td><x-status-badge :status="$attendance->status" /></td>
+                        <td><x-status-badge :status="$attendance->location_status" /></td>
+                        <td>{{ $attendance->check_in_distance ? $attendance->check_in_distance.' m' : '-' }}</td>
+                        <td>{{ $attendance->total_work_minutes ? floor($attendance->total_work_minutes / 60).'j '.($attendance->total_work_minutes % 60).'m' : '-' }}</td>
+                        <td>{{ $attendance->admin_note ?: '-' }}</td>
+                    </tr>
+                @empty
+                    <tr><td colspan="10"><x-empty-state title="Belum ada data laporan untuk filter ini." description="Ubah rentang tanggal atau filter untuk melihat data laporan DIRA." /></td></tr>
+                @endforelse
+            </tbody>
+        </table>
+    </x-table-wrapper>
+    <div class="mt-5">{{ $attendances->links() }}</div>
 </x-layouts.admin>

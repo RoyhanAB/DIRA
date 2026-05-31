@@ -13,7 +13,7 @@ class DiraSmokeTest extends TestCase
     public function test_admin_pages_render_for_owner(): void
     {
         $this->seed();
-        $owner = User::where('email', 'owner@hadirin.test')->firstOrFail();
+        $owner = User::where('email', 'owner@dira.test')->firstOrFail();
 
         foreach ([
             route('admin.dashboard'),
@@ -33,7 +33,7 @@ class DiraSmokeTest extends TestCase
     public function test_employee_pages_render_for_employee(): void
     {
         $this->seed();
-        $employee = User::where('email', 'employee@hadirin.test')->firstOrFail();
+        $employee = User::where('email', 'employee@dira.test')->firstOrFail();
 
         foreach ([
             route('employee.dashboard'),

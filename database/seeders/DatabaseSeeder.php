@@ -50,15 +50,15 @@ class DatabaseSeeder extends Seeder
             'is_active' => true,
         ]);
 
-        User::create(['name' => 'Owner DIRA', 'email' => 'owner@hadirin.test', 'role' => 'owner', 'password' => Hash::make('password')]);
-        User::create(['name' => 'Admin DIRA', 'email' => 'admin@hadirin.test', 'role' => 'admin', 'password' => Hash::make('password')]);
+        User::create(['name' => 'Owner DIRA', 'email' => 'owner@dira.test', 'role' => 'owner', 'password' => Hash::make('password')]);
+        User::create(['name' => 'Admin DIRA', 'email' => 'admin@dira.test', 'role' => 'admin', 'password' => Hash::make('password')]);
 
         $employeeUsers = collect([
-            ['name' => 'Employee Demo', 'email' => 'employee@hadirin.test'],
-            ['name' => 'Ayu Lestari', 'email' => 'ayu@hadirin.test'],
-            ['name' => 'Bima Pratama', 'email' => 'bima@hadirin.test'],
-            ['name' => 'Citra Wulandari', 'email' => 'citra@hadirin.test'],
-            ['name' => 'Dimas Saputra', 'email' => 'dimas@hadirin.test'],
+            ['name' => 'Employee Demo', 'email' => 'employee@dira.test'],
+            ['name' => 'Ayu Lestari', 'email' => 'ayu@dira.test'],
+            ['name' => 'Bima Pratama', 'email' => 'bima@dira.test'],
+            ['name' => 'Citra Wulandari', 'email' => 'citra@dira.test'],
+            ['name' => 'Dimas Saputra', 'email' => 'dimas@dira.test'],
         ])->map(fn ($data, $index) => tap(User::create([
             'name' => $data['name'],
             'email' => $data['email'],
