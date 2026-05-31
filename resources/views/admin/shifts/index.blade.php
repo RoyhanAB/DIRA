@@ -1,0 +1,7 @@
+<x-layouts.admin title="Shift" heading="Shift Kerja">
+    <div class="mb-5 flex justify-end"><a href="{{ route('admin.shifts.create') }}" class="rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white">Tambah Shift</a></div>
+    <x-card><div class="overflow-x-auto"><table class="min-w-full divide-y divide-slate-200 text-sm">
+        <thead class="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500"><tr><th class="px-3 py-3">Nama</th><th class="px-3 py-3">Jam</th><th class="px-3 py-3">Toleransi</th><th class="px-3 py-3">Status</th><th class="px-3 py-3">Aksi</th></tr></thead>
+        <tbody class="divide-y divide-slate-100">@forelse($shifts as $shift)<tr><td class="px-3 py-3 font-bold">{{ $shift->name }}</td><td class="px-3 py-3">{{ $shift->start_time->format('H:i') }} - {{ $shift->end_time->format('H:i') }}</td><td class="px-3 py-3">{{ $shift->late_tolerance_minutes }} menit</td><td class="px-3 py-3"><x-status-badge :status="$shift->is_active ? 'active' : 'inactive'" /></td><td class="px-3 py-3"><div class="flex gap-2"><a class="font-semibold text-indigo-700" href="{{ route('admin.shifts.edit', $shift) }}">Edit</a><form method="POST" action="{{ route('admin.shifts.destroy', $shift) }}">@csrf @method('DELETE')<button class="font-semibold text-red-700">Hapus</button></form></div></td></tr>@empty<tr><td colspan="5" class="px-3 py-6"><x-empty-state title="Shift belum tersedia" /></td></tr>@endforelse</tbody>
+    </table></div><div class="mt-4">{{ $shifts->links() }}</div></x-card>
+</x-layouts.admin>
