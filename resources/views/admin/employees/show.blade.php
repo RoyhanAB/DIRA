@@ -8,7 +8,7 @@
             <div class="text-center">
                 <div class="flex justify-center"><x-avatar-initials :name="$employee->user->name" size="lg" /></div>
                 <h2 class="mt-4 text-2xl font-black">{{ $employee->user->name }}</h2>
-                <p class="mt-1 text-sm font-semibold text-slate-500">{{ $employee->employee_code }} · {{ $employee->user->email }}</p>
+                <p class="mt-1 text-sm font-semibold text-slate-500">{{ $employee->employee_code }} / {{ $employee->user->email }}</p>
                 <div class="mt-4 flex justify-center"><x-status-badge :status="$employee->status" /></div>
             </div>
             <div class="mt-6 grid gap-3">

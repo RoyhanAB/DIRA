@@ -10,6 +10,8 @@ use App\Models\Employee;
 use App\Models\Shift;
 use App\Models\User;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Carbon\Carbon;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\View\View;
@@ -31,6 +33,7 @@ class AttendanceController extends Controller
             ->whereIn('user_id', $employees->pluck('user_id'))
             ->get()
             ->keyBy('user_id');
+        $summaryEmployees = $employees;
 
         if ($request->status) {
             $employees = $employees->filter(function (Employee $employee) use ($attendances, $request): bool {
@@ -49,7 +52,7 @@ class AttendanceController extends Controller
                 'present' => $attendances->where('status', 'present')->count(),
                 'late' => $attendances->where('status', 'late')->count(),
                 'leave' => $attendances->whereIn('status', ['permission', 'sick', 'leave'])->count(),
-                'absent' => max(0, $employees->count() - $attendances->count()),
+                'absent' => max(0, $summaryEmployees->count() - $attendances->count()),
             ],
         ]);
     }
@@ -78,6 +81,33 @@ class AttendanceController extends Controller
         return view('admin.attendances.show', compact('attendance'));
     }
 
+    public function approveLocation(Request $request, Attendance $attendance): RedirectResponse
+    {
+        $validated = $request->validate(['admin_note' => ['nullable', 'string', 'max:1000']]);
+        $attendance->load('shift');
+
+        $attendance->update([
+            'status' => $this->statusFromCheckIn($attendance),
+            'location_status' => 'valid',
+            'admin_note' => $validated['admin_note'] ?? 'Lokasi disetujui admin.',
+        ]);
+
+        return redirect()->route('admin.attendances.show', $attendance)->with('success', 'Absensi luar radius sudah divalidasi.');
+    }
+
+    public function rejectLocation(Request $request, Attendance $attendance): RedirectResponse
+    {
+        $validated = $request->validate(['admin_note' => ['required', 'string', 'max:1000']]);
+
+        $attendance->update([
+            'status' => 'absent',
+            'location_status' => 'outside_radius',
+            'admin_note' => $validated['admin_note'],
+        ]);
+
+        return redirect()->route('admin.attendances.show', $attendance)->with('success', 'Absensi luar radius ditolak dan ditandai tidak hadir.');
+    }
+
     public function exportExcel(Request $request): BinaryFileResponse
     {
         return Excel::download(new AttendanceReportExport($this->reportRows($request)), 'laporan-absensi.xlsx');
@@ -97,7 +127,12 @@ class AttendanceController extends Controller
             ->when($request->end_date, fn ($query, $value) => $query->whereDate('attendance_date', '<=', $value))
             ->when($request->user_id, fn ($query, $value) => $query->where('user_id', $value))
             ->when($request->shift_id, fn ($query, $value) => $query->where('shift_id', $value))
-            ->when($request->status, fn ($query, $value) => $query->where('status', $value))
+            ->when($request->status, function ($query, $value) {
+                return $value === 'outside_radius'
+                    ? $query->where('location_status', 'outside_radius')
+                    : $query->where('status', $value);
+            })
+            ->when($request->location_status, fn ($query, $value) => $query->where('location_status', $value))
             ->when($request->department_id, fn ($query, $value) => $query->whereHas('user.employee', fn ($employee) => $employee->where('department_id', $value)))
             ->latest('attendance_date');
     }
@@ -116,5 +151,18 @@ class AttendanceController extends Controller
             'Total menit' => $attendance->total_work_minutes ?? 0,
             'Keterangan' => $attendance->admin_note ?? '',
         ]);
+    }
+
+    private function statusFromCheckIn(Attendance $attendance): string
+    {
+        if (! $attendance->shift || ! $attendance->check_in_time) {
+            return 'present';
+        }
+
+        $checkIn = Carbon::parse($attendance->attendance_date->toDateString().' '.$attendance->check_in_time->format('H:i:s'));
+        $lateLimit = Carbon::parse($attendance->attendance_date->toDateString().' '.$attendance->shift->start_time->format('H:i:s'))
+            ->addMinutes($attendance->shift->late_tolerance_minutes);
+
+        return $checkIn->greaterThan($lateLimit) ? 'late' : 'present';
     }
 }

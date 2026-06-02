@@ -20,7 +20,7 @@
                 <div>
                     <p class="text-sm font-semibold text-indigo-100">{{ now()->translatedFormat('l, d F Y') }}</p>
                     <h2 class="mt-2 text-2xl font-black">{{ $dailyStatus }}</h2>
-                    <p class="mt-1 text-sm text-indigo-100">{{ $shift?->name ?? 'Shift belum diatur' }} · {{ $shift ? $shift->start_time->format('H:i').' - '.$shift->end_time->format('H:i') : 'Hubungi admin' }}</p>
+                    <p class="mt-1 text-sm text-indigo-100">{{ $shift?->name ?? 'Shift belum diatur' }} / {{ $shift ? $shift->start_time->format('H:i').' - '.$shift->end_time->format('H:i') : 'Hubungi admin' }}</p>
                 </div>
                 <div class="grid h-14 w-14 place-items-center rounded-3xl bg-white/15">
                     <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 12l2 2 4-5"/><path d="M12 21s7-4.5 7-11a7 7 0 1 0-14 0c0 6.5 7 11 7 11Z"/></svg>

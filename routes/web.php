@@ -41,6 +41,8 @@ Route::middleware(['auth', 'verified', 'role:owner,admin'])->prefix('admin')->na
     Route::get('/attendances/reports', [AdminAttendanceController::class, 'reports'])->name('attendances.reports');
     Route::get('/attendances/reports/excel', [AdminAttendanceController::class, 'exportExcel'])->name('attendances.export-excel');
     Route::get('/attendances/reports/pdf', [AdminAttendanceController::class, 'exportPdf'])->name('attendances.export-pdf');
+    Route::post('/attendances/{attendance}/approve-location', [AdminAttendanceController::class, 'approveLocation'])->name('attendances.approve-location');
+    Route::post('/attendances/{attendance}/reject-location', [AdminAttendanceController::class, 'rejectLocation'])->name('attendances.reject-location');
     Route::get('/attendances/{attendance}', [AdminAttendanceController::class, 'show'])->name('attendances.show');
     Route::get('/leave-requests', [AdminLeaveRequestController::class, 'index'])->name('leave-requests.index');
     Route::post('/leave-requests/{leaveRequest}/approve', [AdminLeaveRequestController::class, 'approve'])->name('leave-requests.approve');

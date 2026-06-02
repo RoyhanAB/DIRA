@@ -21,12 +21,13 @@
     </div>
 
     <x-card class="mb-5">
-        <form method="GET" class="grid gap-3 md:grid-cols-3 xl:grid-cols-6">
+        <form method="GET" class="grid gap-3 md:grid-cols-3 xl:grid-cols-7">
             <label class="dira-label">Mulai<input type="date" name="start_date" value="{{ request('start_date') }}" class="dira-field mt-2"></label>
             <label class="dira-label">Selesai<input type="date" name="end_date" value="{{ request('end_date') }}" class="dira-field mt-2"></label>
             <label class="dira-label">Karyawan<select name="user_id" class="dira-field mt-2"><option value="">Semua</option>@foreach($employees as $employee)<option value="{{ $employee->id }}" @selected(request('user_id') == $employee->id)>{{ $employee->name }}</option>@endforeach</select></label>
             <label class="dira-label">Divisi<select name="department_id" class="dira-field mt-2"><option value="">Semua</option>@foreach($departments as $department)<option value="{{ $department->id }}" @selected(request('department_id') == $department->id)>{{ $department->name }}</option>@endforeach</select></label>
-            <label class="dira-label">Status<select name="status" class="dira-field mt-2"><option value="">Semua</option>@foreach(['present','late','absent','permission','sick','leave','pending_review','outside_radius'] as $status)<option value="{{ $status }}" @selected(request('status') === $status)>{{ str($status)->replace('_',' ')->title() }}</option>@endforeach</select></label>
+            <label class="dira-label">Status<select name="status" class="dira-field mt-2"><option value="">Semua</option>@foreach(['present','late','absent','permission','sick','leave','pending_review'] as $status)<option value="{{ $status }}" @selected(request('status') === $status)>{{ str($status)->replace('_',' ')->title() }}</option>@endforeach</select></label>
+            <label class="dira-label">Lokasi<select name="location_status" class="dira-field mt-2"><option value="">Semua</option>@foreach(['valid','outside_radius'] as $status)<option value="{{ $status }}" @selected(request('location_status') === $status || (request('status') === 'outside_radius' && $status === 'outside_radius'))>{{ str($status)->replace('_',' ')->title() }}</option>@endforeach</select></label>
             <div class="flex items-end"><x-button variant="dark" class="w-full">Filter</x-button></div>
         </form>
     </x-card>

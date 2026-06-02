@@ -65,7 +65,7 @@
                             <x-avatar-initials :name="$leave->user->name" size="sm" />
                             <div class="min-w-0 flex-1">
                                 <p class="truncate text-sm font-black">{{ $leave->user->name }}</p>
-                                <p class="mt-1 text-xs text-slate-500">{{ str($leave->type)->title() }} · {{ $leave->start_date->format('d M') }} - {{ $leave->end_date->format('d M') }}</p>
+                                <p class="mt-1 text-xs text-slate-500">{{ str($leave->type)->title() }} / {{ $leave->start_date->format('d M') }} - {{ $leave->end_date->format('d M') }}</p>
                             </div>
                             <x-status-badge :status="$leave->status" />
                         </div>

@@ -98,7 +98,7 @@
                         </div>
                         <div class="rounded-3xl bg-white p-4 shadow-sm">
                             <p class="text-xs font-bold uppercase text-slate-500">Akurasi / Jarak</p>
-                            <p class="mt-1 text-sm font-black"><span x-text="accuracyText"></span> · <span x-text="distanceText"></span></p>
+                            <p class="mt-1 text-sm font-black"><span x-text="accuracyText"></span> / <span x-text="distanceText"></span></p>
                         </div>
                     </div>
 

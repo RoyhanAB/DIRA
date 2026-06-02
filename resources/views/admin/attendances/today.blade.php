@@ -46,7 +46,7 @@
                     <x-avatar-initials :name="$employee->user->name" size="md" />
                     <div class="min-w-0 flex-1">
                         <div class="flex items-start justify-between gap-3">
-                            <div><p class="font-black">{{ $employee->user->name }}</p><p class="text-sm text-slate-500">{{ $employee->department?->name ?? '-' }} · {{ $employee->shift?->name ?? '-' }}</p></div>
+                            <div><p class="font-black">{{ $employee->user->name }}</p><p class="text-sm text-slate-500">{{ $employee->department?->name ?? '-' }} / {{ $employee->shift?->name ?? '-' }}</p></div>
                             <x-status-badge :status="$attendance?->status ?? 'absent'" />
                         </div>
                         <div class="mt-4 grid grid-cols-2 gap-2 text-sm">

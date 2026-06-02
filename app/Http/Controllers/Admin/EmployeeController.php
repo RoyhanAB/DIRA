@@ -77,10 +77,16 @@ class EmployeeController extends Controller
         $validated = $this->validated($request, $employee);
 
         DB::transaction(function () use ($validated, $employee): void {
-            $employee->user->update([
+            $userPayload = [
                 'name' => $validated['name'],
                 'email' => $validated['email'],
-            ]);
+            ];
+
+            if (! empty($validated['password'])) {
+                $userPayload['password'] = Hash::make($validated['password']);
+            }
+
+            $employee->user->update($userPayload);
 
             $employee->update($this->employeePayload($validated));
         });

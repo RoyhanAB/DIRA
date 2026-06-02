@@ -85,7 +85,7 @@
                                     <x-avatar-initials :name="$employee->user->name" size="sm" />
                                     <div>
                                         <p class="font-black text-slate-950">{{ $employee->user->name }}</p>
-                                        <p class="text-xs text-slate-500">{{ $employee->employee_code }} · {{ $employee->user->email }}</p>
+                                        <p class="text-xs text-slate-500">{{ $employee->employee_code }} / {{ $employee->user->email }}</p>
                                     </div>
                                 </div>
                             </td>

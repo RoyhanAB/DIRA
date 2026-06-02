@@ -79,7 +79,7 @@ class AttendanceController extends Controller
             'check_out_time' => $checkOut->format('H:i:s'),
             'check_out_latitude' => $validated['latitude'],
             'check_out_longitude' => $validated['longitude'],
-            'check_out_distance' => $distance ? round($distance, 2) : null,
+            'check_out_distance' => $distance !== null ? round($distance, 2) : null,
             'check_out_photo' => $request->file('photo')?->store('attendances/check-out', 'public'),
             'total_work_minutes' => max(0, $checkIn->diffInMinutes($checkOut)),
         ]);
