@@ -81,11 +81,11 @@
                         </div>
                     </div>
 
-                    <div class="hidden max-w-sm flex-1 md:block">
-                        <div class="relative">
-                            <svg class="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21 21-4.3-4.3M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15Z"/></svg>
-                            <input type="search" placeholder="Cari karyawan, laporan, atau lokasi..." class="w-full rounded-2xl border-slate-200 bg-white/80 py-2.5 pl-11 pr-4 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
-                        </div>
+                    <div class="hidden flex-1 items-center justify-end gap-2 md:flex">
+                        <span class="rounded-2xl border border-slate-200 bg-white px-4 py-2 text-sm font-bold text-slate-600 shadow-sm">{{ now()->format('d M Y') }}</span>
+                        <a href="{{ route('admin.attendances.today') }}" class="rounded-2xl border border-indigo-100 bg-indigo-50 px-4 py-2 text-sm font-bold text-indigo-700 transition hover:bg-indigo-100">
+                            Monitoring
+                        </a>
                     </div>
 
                     <div class="flex items-center gap-3">

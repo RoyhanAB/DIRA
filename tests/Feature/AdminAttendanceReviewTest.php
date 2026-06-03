@@ -57,8 +57,8 @@ class AdminAttendanceReviewTest extends TestCase
         ]));
 
         $response->assertOk();
-        $response->assertSee($outsideAttendance->user->name.'</span></div></td>', false);
-        $response->assertDontSee($validAttendance->user->name.'</span></div></td>', false);
+        $response->assertSee('<p class="font-black text-slate-950">'.$outsideAttendance->user->name.'</p>', false);
+        $response->assertDontSee('<p class="font-black text-slate-950">'.$validAttendance->user->name.'</p>', false);
     }
 
     private function pendingAttendance(): array

@@ -13,44 +13,49 @@
     <section class="pt-2 text-white">
         <p class="text-sm font-semibold text-indigo-100">{{ now()->translatedFormat('l, d F Y') }}</p>
         <h1 class="mt-1 text-3xl font-black tracking-tight">Absensi Hari Ini</h1>
-        <p class="mt-2 text-sm text-slate-300">Validasi lokasi, ambil selfie, lalu kirim absensi melalui DIRA.</p>
+        <p class="mt-2 text-sm text-slate-300">{{ $isCheckout ? 'Selesaikan check-out dengan lokasi terbaru.' : 'Ambil lokasi, upload selfie, lalu kirim absensi.' }}</p>
     </section>
 
-    <x-card class="mt-6">
-        <div class="flex items-start justify-between gap-3">
-            <div>
-                <p class="text-sm font-semibold text-slate-500">Status hari ini</p>
-                <h2 class="mt-1 text-2xl font-black">{{ $isDone ? 'Absensi selesai' : ($attendance ? 'Siap check-out' : 'Siap check-in') }}</h2>
+    <section class="mt-6 overflow-hidden rounded-[2rem] bg-white shadow-2xl shadow-slate-900/10">
+        <div class="bg-slate-950 p-5 text-white">
+            <div class="flex items-start justify-between gap-4">
+                <div>
+                    <p class="text-xs font-bold uppercase tracking-[0.2em] text-indigo-200">Status hari ini</p>
+                    <h2 class="mt-2 text-2xl font-black">{{ $isDone ? 'Absensi selesai' : ($attendance ? 'Siap check-out' : 'Siap check-in') }}</h2>
+                    <p class="mt-1 text-sm text-slate-300">Data tersimpan otomatis setelah tombol kirim ditekan.</p>
+                </div>
+                <x-status-badge :status="$attendance?->status ?? 'absent'" />
             </div>
-            <x-status-badge :status="$attendance?->status ?? 'absent'" />
         </div>
-        <div class="mt-5 grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-2 gap-3 p-5">
             <div class="rounded-3xl bg-slate-50 p-4">
                 <p class="text-xs font-bold uppercase tracking-wide text-slate-500">Check-in</p>
-                <p class="mt-2 text-2xl font-black">{{ $attendance?->check_in_time?->format('H:i') ?? '--:--' }}</p>
+                <p class="mt-2 text-3xl font-black">{{ $attendance?->check_in_time?->format('H:i') ?? '--:--' }}</p>
             </div>
             <div class="rounded-3xl bg-slate-50 p-4">
                 <p class="text-xs font-bold uppercase tracking-wide text-slate-500">Check-out</p>
-                <p class="mt-2 text-2xl font-black">{{ $attendance?->check_out_time?->format('H:i') ?? '--:--' }}</p>
+                <p class="mt-2 text-3xl font-black">{{ $attendance?->check_out_time?->format('H:i') ?? '--:--' }}</p>
             </div>
         </div>
-    </x-card>
+    </section>
 
     @if ($isDone)
         <x-empty-state class="mt-5" title="Absensi hari ini sudah lengkap." description="Check-in dan check-out Anda sudah tersimpan di DIRA." />
     @else
         <x-card class="mt-5" x-data="attendanceCapture({ office: @js($office), requirePhoto: @js(! $attendance) })">
             <div class="mb-5">
-                <p class="text-xs font-bold uppercase tracking-[0.18em] text-indigo-600">3 langkah cepat</p>
+                <p class="text-xs font-bold uppercase tracking-[0.18em] text-indigo-600">Alur cepat</p>
                 <h2 class="mt-1 text-xl font-black">{{ $isCheckout ? 'Check-out dari lokasi Anda' : 'Check-in dari lokasi Anda' }}</h2>
-                <p class="mt-2 text-sm leading-6 text-slate-500">Radius digunakan untuk menentukan valid atau tidaknya lokasi absensi karyawan.</p>
+                <p class="mt-2 text-sm leading-6 text-slate-500">DIRA memakai GPS untuk menghitung jarak dari lokasi kantor yang aktif.</p>
             </div>
 
-            <div class="grid gap-3 sm:grid-cols-3">
-                @foreach ([['1', 'Ambil lokasi'], ['2', 'Upload selfie'], ['3', 'Kirim absensi']] as [$number, $label])
-                    <div class="rounded-3xl border border-slate-100 bg-slate-50 p-4">
-                        <span class="grid h-9 w-9 place-items-center rounded-2xl bg-white text-sm font-black text-indigo-700 shadow-sm">{{ $number }}</span>
-                        <p class="mt-3 text-sm font-black">{{ $label }}</p>
+            <div class="grid grid-cols-3 gap-2">
+                @foreach ([['Lokasi', 'hasLocation'], ['Selfie', 'photoStepDone'], ['Kirim', 'canSubmit']] as [$label, $state])
+                    <div class="rounded-2xl border p-3 text-center" x-bind:class="{{ $state }} ? 'border-emerald-100 bg-emerald-50 text-emerald-700' : 'border-slate-100 bg-slate-50 text-slate-500'">
+                        <div class="mx-auto grid h-8 w-8 place-items-center rounded-xl bg-white shadow-sm">
+                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path x-bind:d="{{ $state }} ? 'M9 12l2 2 4-5' : 'M12 6v6l4 2'"/></svg>
+                        </div>
+                        <p class="mt-2 text-xs font-black">{{ $label }}</p>
                     </div>
                 @endforeach
             </div>
@@ -61,15 +66,15 @@
                 <input id="longitude" name="longitude" type="hidden" x-model="lng" required>
 
                 <section class="rounded-3xl border border-slate-100 bg-slate-50 p-4">
-                    <div class="flex items-center justify-between gap-3">
+                    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                         <div>
                             <h3 class="font-black">Lokasi GPS</h3>
-                            <p class="text-sm text-slate-500" x-text="statusText"></p>
+                            <p class="mt-1 text-sm text-slate-500" x-text="statusText"></p>
                         </div>
                         <x-button type="button" variant="secondary" x-on:click="captureLocation()" x-bind:disabled="loading">
                             <svg x-show="!loading" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s7-4.5 7-11a7 7 0 1 0-14 0c0 6.5 7 11 7 11Z"/><path d="M12 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/></svg>
                             <svg x-show="loading" class="h-5 w-5 animate-spin" viewBox="0 0 24 24" fill="none"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 0 1 8-8v4a4 4 0 0 0-4 4H4Z"></path></svg>
-                            Ambil Lokasi Saya
+                            Ambil Lokasi
                         </x-button>
                     </div>
 
@@ -77,11 +82,6 @@
                         <div class="flex items-center gap-3 text-sm font-semibold text-indigo-700">
                             <span class="h-3 w-3 animate-pulse rounded-full bg-indigo-600"></span>
                             Mengambil lokasi Anda...
-                        </div>
-                        <div class="mt-4 grid grid-cols-3 gap-3">
-                            <div class="h-12 animate-pulse rounded-2xl bg-slate-100"></div>
-                            <div class="h-12 animate-pulse rounded-2xl bg-slate-100"></div>
-                            <div class="h-12 animate-pulse rounded-2xl bg-slate-100"></div>
                         </div>
                     </div>
 
@@ -149,7 +149,8 @@
                     photoName: '',
                     get hasLocation() { return Boolean(this.lat && this.lng); },
                     get hasPhoto() { return Boolean(this.photoName); },
-                    get canSubmit() { return this.hasLocation && (!this.requirePhoto || this.hasPhoto); },
+                    get photoStepDone() { return !this.requirePhoto || this.hasPhoto; },
+                    get canSubmit() { return this.hasLocation && this.photoStepDone; },
                     get statusText() {
                         if (this.loading) return 'Mengambil lokasi Anda...';
                         if (this.error) return 'GPS tidak diizinkan. Aktifkan izin lokasi di browser untuk melanjutkan.';

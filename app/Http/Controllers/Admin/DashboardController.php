@@ -27,7 +27,12 @@ class DashboardController extends Controller
             'late_today' => Attendance::whereDate('attendance_date', $today)->where('status', 'late')->count(),
             'leave_today' => $approvedLeaveToday,
             'not_checked_in' => max(0, $totalActive - $checkedUserIds->unique()->count() - $approvedLeaveToday),
+            'pending_review' => Attendance::whereDate('attendance_date', $today)->where('status', 'pending_review')->count(),
+            'pending_leaves' => LeaveRequest::where('status', 'pending')->count(),
         ];
+        $stats['attendance_rate'] = $totalActive > 0
+            ? round((($stats['present_today'] + $stats['late_today'] + $stats['leave_today']) / $totalActive) * 100)
+            : 0;
 
         $period = CarbonPeriod::create(now()->subDays(6), now());
         $chart = collect($period)->map(function ($date) {
@@ -46,6 +51,11 @@ class DashboardController extends Controller
             'chart' => $chart,
             'recentAttendances' => Attendance::with(['user.employee.department', 'shift'])->latest()->limit(8)->get(),
             'recentLeaves' => LeaveRequest::with('user.employee.department')->latest()->limit(6)->get(),
+            'reviewAttendances' => Attendance::with(['user.employee.department', 'shift'])
+                ->where('status', 'pending_review')
+                ->latest()
+                ->limit(4)
+                ->get(),
         ]);
     }
 }

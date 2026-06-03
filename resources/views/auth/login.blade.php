@@ -8,34 +8,69 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-screen bg-slate-950 text-slate-900 antialiased">
-    <main class="relative grid min-h-screen overflow-hidden lg:grid-cols-[1.05fr_0.95fr]">
-        <div class="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(99,102,241,0.45),transparent_30%),radial-gradient(circle_at_80%_10%,rgba(14,165,233,0.24),transparent_26%),linear-gradient(135deg,#020617_0%,#111827_48%,#1e1b4b_100%)]"></div>
-        <div class="absolute inset-0 opacity-[0.08]" style="background-image: linear-gradient(#fff 1px, transparent 1px), linear-gradient(90deg,#fff 1px, transparent 1px); background-size: 44px 44px;"></div>
+    <main class="grid min-h-screen lg:grid-cols-[1.08fr_0.92fr]">
+        <section class="relative hidden min-h-screen overflow-hidden border-r border-white/10 bg-slate-950 px-10 py-10 text-white lg:flex">
+            <div class="absolute inset-0 opacity-[0.06]" style="background-image: linear-gradient(#fff 1px, transparent 1px), linear-gradient(90deg,#fff 1px, transparent 1px); background-size: 42px 42px;"></div>
+            <div class="relative mx-auto flex w-full max-w-5xl flex-col justify-between">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-4">
+                        <x-app-logo-mark class="h-14 w-14 rounded-3xl" />
+                        <div>
+                            <p class="text-3xl font-black tracking-tight">DIRA</p>
+                            <p class="text-sm font-semibold text-slate-300">Digital Attendance & Reporting Assistant</p>
+                        </div>
+                    </div>
+                    <span class="rounded-full border border-emerald-400/30 bg-emerald-400/10 px-3 py-1 text-xs font-black text-emerald-200">Live attendance</span>
+                </div>
 
-        <section class="relative hidden min-h-screen items-center px-10 py-12 lg:flex">
-            <div class="mx-auto max-w-2xl text-white">
-                <div class="flex items-center gap-4">
-                    <x-app-logo-mark class="h-14 w-14 rounded-3xl" />
+                <div class="grid items-center gap-10 xl:grid-cols-[0.8fr_1.2fr]">
                     <div>
-                        <p class="text-3xl font-black tracking-tight">DIRA</p>
-                        <p class="text-sm font-semibold text-indigo-100">Digital Attendance & Reporting Assistant</p>
+                        <p class="text-xs font-bold uppercase tracking-[0.24em] text-indigo-200">Ops dashboard</p>
+                        <h1 class="mt-4 text-5xl font-black leading-tight tracking-tight">Absensi GPS yang siap dipakai setiap hari.</h1>
+                        <p class="mt-5 text-base leading-8 text-slate-300">DIRA menggabungkan check-in mobile, validasi lokasi, selfie, approval izin, dan laporan dalam satu alur kerja yang rapi.</p>
+                    </div>
+
+                    <div class="rounded-[2rem] border border-white/10 bg-white/[0.06] p-4 shadow-2xl shadow-black/30 backdrop-blur">
+                        <div class="rounded-[1.5rem] bg-white p-5 text-slate-900 shadow-2xl shadow-black/20">
+                            <div class="flex items-start justify-between gap-4">
+                                <div>
+                                    <p class="text-xs font-bold uppercase tracking-[0.2em] text-indigo-600">Hari ini</p>
+                                    <h2 class="mt-1 text-2xl font-black">Pusat kendali kehadiran</h2>
+                                </div>
+                                <span class="rounded-full bg-slate-950 px-3 py-1 text-xs font-black text-white">92%</span>
+                            </div>
+
+                            <div class="mt-5 grid grid-cols-4 gap-2">
+                                @foreach ([['Hadir', 32, 'bg-emerald-50 text-emerald-700'], ['Terlambat', 4, 'bg-amber-50 text-amber-700'], ['Izin', 3, 'bg-sky-50 text-sky-700'], ['Review', 2, 'bg-rose-50 text-rose-700']] as [$label, $value, $classes])
+                                    <div class="rounded-2xl {{ $classes }} p-3">
+                                        <p class="text-2xl font-black">{{ $value }}</p>
+                                        <p class="mt-1 text-xs font-bold">{{ $label }}</p>
+                                    </div>
+                                @endforeach
+                            </div>
+
+                            <div class="mt-5 space-y-3">
+                                @foreach ([['Ayu Lestari', '08:02', 'Valid'], ['Bima Pratama', '08:24', 'Late'], ['Citra Wulandari', 'Review', 'Luar Radius']] as [$name, $time, $status])
+                                    <div class="flex items-center justify-between rounded-2xl border border-slate-100 bg-slate-50 px-3 py-3">
+                                        <div class="flex items-center gap-3">
+                                            <x-avatar-initials :name="$name" size="sm" />
+                                            <div>
+                                                <p class="text-sm font-black">{{ $name }}</p>
+                                                <p class="text-xs text-slate-500">{{ $time }}</p>
+                                            </div>
+                                        </div>
+                                        <span class="rounded-full bg-white px-2.5 py-1 text-xs font-black text-slate-600">{{ $status }}</span>
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
                     </div>
                 </div>
 
-                <h1 class="mt-12 max-w-xl text-5xl font-black leading-tight tracking-tight">
-                    Absensi GPS & laporan kehadiran dalam satu dashboard.
-                </h1>
-                <p class="mt-5 max-w-xl text-lg leading-8 text-slate-300">
-                    Pantau kehadiran tim, validasi lokasi, dan kelola laporan karyawan dengan mudah.
-                </p>
-
-                <div class="mt-10 grid max-w-xl gap-4 sm:grid-cols-3">
-                    @foreach ([['GPS Valid', 'Radius kantor terukur'], ['Selfie Aman', 'Bukti kehadiran rapi'], ['Laporan Siap', 'Excel dan PDF']] as [$title, $copy])
-                        <div class="rounded-3xl border border-white/10 bg-white/10 p-4 backdrop-blur">
-                            <div class="mb-3 grid h-10 w-10 place-items-center rounded-2xl bg-white/15 text-emerald-300">
-                                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12l2 2 4-5"/><path d="M12 21s7-4.5 7-11a7 7 0 1 0-14 0c0 6.5 7 11 7 11Z"/></svg>
-                            </div>
-                            <p class="font-bold">{{ $title }}</p>
+                <div class="grid gap-4 sm:grid-cols-3">
+                    @foreach ([['GPS radius', 'Validasi kantor otomatis'], ['Selfie proof', 'Bukti visual per absen'], ['Export report', 'Excel dan PDF siap audit']] as [$title, $copy])
+                        <div class="rounded-3xl border border-white/10 bg-white/[0.06] p-4">
+                            <p class="font-black">{{ $title }}</p>
                             <p class="mt-1 text-sm text-slate-300">{{ $copy }}</p>
                         </div>
                     @endforeach
@@ -43,19 +78,19 @@
             </div>
         </section>
 
-        <section class="relative flex min-h-screen items-center justify-center px-4 py-10">
+        <section class="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-10">
             <div class="w-full max-w-md">
                 <div class="mb-8 text-center lg:hidden">
                     <div class="flex justify-center"><x-app-logo-mark class="h-14 w-14 rounded-3xl" /></div>
-                    <h1 class="mt-4 text-3xl font-black text-white">DIRA</h1>
-                    <p class="mt-2 text-sm text-slate-300">Absensi GPS & laporan kehadiran dalam satu dashboard.</p>
+                    <h1 class="mt-4 text-3xl font-black text-slate-950">DIRA</h1>
+                    <p class="mt-2 text-sm text-slate-500">Absensi GPS dan laporan kehadiran dalam satu dashboard.</p>
                 </div>
 
-                <div class="rounded-[2rem] border border-white/80 bg-white/95 p-6 shadow-2xl shadow-slate-950/30 backdrop-blur-xl sm:p-8">
+                <div class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-xl shadow-slate-200/80 sm:p-8">
                     <div class="mb-7">
-                        <p class="text-xs font-bold uppercase tracking-[0.22em] text-indigo-600">Masuk ke DIRA</p>
-                        <h2 class="mt-2 text-2xl font-black tracking-tight text-slate-950">Kelola kehadiran tim secara real-time.</h2>
-                        <p class="mt-2 text-sm leading-6 text-slate-500">Kelola check-in, check-out, izin, shift, dan rekap kehadiran tim secara real-time.</p>
+                        <p class="text-xs font-bold uppercase tracking-[0.22em] text-indigo-600">Masuk</p>
+                        <h2 class="mt-2 text-2xl font-black tracking-tight text-slate-950">Lanjutkan pekerjaan hari ini.</h2>
+                        <p class="mt-2 text-sm leading-6 text-slate-500">Masuk sebagai owner, admin, atau karyawan untuk membuka dashboard DIRA.</p>
                     </div>
 
                     <x-auth-session-status class="mb-4" :status="session('status')" />
@@ -96,9 +131,9 @@
                         </x-button>
                     </form>
 
-                    <div class="mt-7 rounded-3xl border border-indigo-100 bg-indigo-50/80 p-4">
+                    <div class="mt-7 rounded-3xl border border-slate-200 bg-slate-50 p-4">
                         <div class="flex items-center justify-between gap-3">
-                            <p class="text-sm font-black text-slate-900">Demo account DIRA</p>
+                            <p class="text-sm font-black text-slate-900">Akun demo</p>
                             <span class="rounded-full bg-white px-2.5 py-1 text-xs font-bold text-indigo-700">password</span>
                         </div>
                         <div class="mt-3 grid gap-2 text-sm text-slate-600">
@@ -109,7 +144,7 @@
                     </div>
                 </div>
 
-                <p class="mt-6 text-center text-xs font-semibold text-slate-400">DIRA membantu bisnis kecil memantau absensi dengan rapi, valid, dan siap dilaporkan.</p>
+                <p class="mt-6 text-center text-xs font-semibold text-slate-500">DIRA dibuat untuk operasional harian yang cepat, rapi, dan mudah diaudit.</p>
             </div>
         </section>
     </main>

@@ -49,9 +49,11 @@ class AttendanceController extends Controller
             'departments' => Department::orderBy('name')->get(),
             'date' => $date,
             'summary' => [
+                'total' => $summaryEmployees->count(),
                 'present' => $attendances->where('status', 'present')->count(),
                 'late' => $attendances->where('status', 'late')->count(),
                 'leave' => $attendances->whereIn('status', ['permission', 'sick', 'leave'])->count(),
+                'pending_review' => $attendances->where('status', 'pending_review')->count(),
                 'absent' => max(0, $summaryEmployees->count() - $attendances->count()),
             ],
         ]);
@@ -70,6 +72,7 @@ class AttendanceController extends Controller
                 'late' => (clone $this->reportQuery($request))->where('status', 'late')->count(),
                 'leave' => (clone $this->reportQuery($request))->whereIn('status', ['permission', 'sick', 'leave'])->count(),
                 'absent' => (clone $this->reportQuery($request))->where('status', 'absent')->count(),
+                'outside_radius' => (clone $this->reportQuery($request))->where('location_status', 'outside_radius')->count(),
             ],
         ]);
     }

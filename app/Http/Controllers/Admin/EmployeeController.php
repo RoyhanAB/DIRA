@@ -34,6 +34,12 @@ class EmployeeController extends Controller
             'employees' => $employees,
             'departments' => Department::orderBy('name')->get(),
             'positions' => Position::orderBy('name')->get(),
+            'summary' => [
+                'total' => Employee::count(),
+                'active' => Employee::where('status', 'active')->count(),
+                'inactive' => Employee::where('status', 'inactive')->count(),
+                'without_shift' => Employee::whereNull('shift_id')->count(),
+            ],
         ]);
     }
 
