@@ -129,8 +129,8 @@
                                 <div class="flex justify-end gap-2">
                                     <a href="{{ route('admin.employees.show', $employee) }}" class="rounded-full bg-indigo-50 px-3 py-1 text-xs font-black text-indigo-700">Detail</a>
                                     <a href="{{ route('admin.employees.edit', $employee) }}" class="rounded-full bg-slate-100 px-3 py-1 text-xs font-black text-slate-700">Edit</a>
-                                    <form method="POST" action="{{ route('admin.employees.reset-password', $employee) }}">@csrf<button class="rounded-full bg-amber-50 px-3 py-1 text-xs font-black text-amber-700">Reset</button></form>
-                                    <form method="POST" action="{{ route('admin.employees.destroy', $employee) }}">@csrf @method('DELETE')<button class="rounded-full bg-rose-50 px-3 py-1 text-xs font-black text-rose-700">Nonaktif</button></form>
+                                    <form method="POST" action="{{ route('admin.employees.reset-password', $employee) }}" onsubmit="return confirm('Reset password karyawan ini ke password default?')">@csrf<button class="rounded-full bg-amber-50 px-3 py-1 text-xs font-black text-amber-700">Reset</button></form>
+                                    <form method="POST" action="{{ route('admin.employees.destroy', $employee) }}" onsubmit="return confirm('Nonaktifkan akun karyawan ini? Karyawan tidak akan bisa menggunakan absensi.')">@csrf @method('DELETE')<button class="rounded-full bg-rose-50 px-3 py-1 text-xs font-black text-rose-700">Nonaktif</button></form>
                                 </div>
                             </td>
                         </tr>
