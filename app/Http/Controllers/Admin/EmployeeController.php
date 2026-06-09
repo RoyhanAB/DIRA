@@ -8,6 +8,7 @@ use App\Models\Employee;
 use App\Models\Position;
 use App\Models\Shift;
 use App\Models\User;
+use App\Support\Audit;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -100,16 +101,18 @@ class EmployeeController extends Controller
         return redirect()->route('admin.employees.index')->with('success', 'Data karyawan diperbarui.');
     }
 
-    public function destroy(Employee $employee): RedirectResponse
+    public function destroy(Request $request, Employee $employee): RedirectResponse
     {
         $employee->update(['status' => 'inactive']);
+        Audit::log($request, 'employee_deactivated', 'Menonaktifkan akun karyawan '.$employee->user->name.'.', $employee);
 
         return back()->with('success', 'Karyawan dinonaktifkan.');
     }
 
-    public function resetPassword(Employee $employee): RedirectResponse
+    public function resetPassword(Request $request, Employee $employee): RedirectResponse
     {
         $employee->user->update(['password' => Hash::make('password')]);
+        Audit::log($request, 'employee_password_reset', 'Mereset password karyawan '.$employee->user->name.' ke password default.', $employee);
 
         return back()->with('success', 'Password direset ke: password');
     }

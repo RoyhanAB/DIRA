@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Attendance;
 use App\Models\LeaveRequest;
+use App\Support\Audit;
 use Carbon\CarbonPeriod;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -47,6 +48,11 @@ class LeaveRequestController extends Controller
                     ],
                 );
             }
+
+            Audit::log($request, 'leave_request_approved', 'Menyetujui pengajuan '.str($leaveRequest->type)->replace('_', ' ').' milik '.$leaveRequest->user->name.'.', $leaveRequest, [
+                'start_date' => $leaveRequest->start_date->toDateString(),
+                'end_date' => $leaveRequest->end_date->toDateString(),
+            ]);
         });
 
         return back()->with('success', 'Pengajuan disetujui dan masuk ke laporan absensi.');
@@ -61,6 +67,9 @@ class LeaveRequestController extends Controller
             'admin_note' => $validated['admin_note'] ?? null,
             'reviewed_by' => $request->user()->id,
             'reviewed_at' => now(),
+        ]);
+        Audit::log($request, 'leave_request_rejected', 'Menolak pengajuan '.str($leaveRequest->type)->replace('_', ' ').' milik '.$leaveRequest->user->name.'.', $leaveRequest, [
+            'admin_note' => $validated['admin_note'] ?? null,
         ]);
 
         return back()->with('success', 'Pengajuan ditolak.');

@@ -9,6 +9,7 @@ DIRA adalah aplikasi absensi karyawan berbasis Laravel untuk check-in/check-out 
 - Validasi lokasi kantor berbasis latitude, longitude, dan radius.
 - Upload selfie check-in/check-out.
 - Review admin untuk absensi di luar radius.
+- Audit log untuk aksi admin penting seperti reset password, validasi absensi luar radius, approval izin, dan nonaktif karyawan.
 - Manajemen karyawan, divisi, jabatan, shift, dan lokasi kantor.
 - Laporan absensi dengan filter tanggal, karyawan, divisi, status, status lokasi, ekspor Excel, dan ekspor PDF.
 

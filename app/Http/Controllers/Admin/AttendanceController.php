@@ -9,6 +9,7 @@ use App\Models\Department;
 use App\Models\Employee;
 use App\Models\Shift;
 use App\Models\User;
+use App\Support\Audit;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
@@ -94,6 +95,10 @@ class AttendanceController extends Controller
             'location_status' => 'valid',
             'admin_note' => $validated['admin_note'] ?? 'Lokasi disetujui admin.',
         ]);
+        Audit::log($request, 'attendance_location_approved', 'Memvalidasi absensi luar radius milik '.$attendance->user->name.'.', $attendance, [
+            'status' => $attendance->status,
+            'location_status' => $attendance->location_status,
+        ]);
 
         return redirect()->route('admin.attendances.show', $attendance)->with('success', 'Absensi luar radius sudah divalidasi.');
     }
@@ -107,6 +112,9 @@ class AttendanceController extends Controller
             'location_status' => 'outside_radius',
             'admin_note' => $validated['admin_note'],
         ]);
+        Audit::log($request, 'attendance_location_rejected', 'Menolak absensi luar radius milik '.$attendance->user->name.'.', $attendance, [
+            'reason' => $validated['admin_note'],
+        ]);
 
         return redirect()->route('admin.attendances.show', $attendance)->with('success', 'Absensi luar radius ditolak dan ditandai tidak hadir.');
     }
@@ -118,7 +126,18 @@ class AttendanceController extends Controller
 
     public function exportPdf(Request $request): Response
     {
-        $pdf = Pdf::loadView('admin.attendances.pdf', ['rows' => $this->reportRows($request)]);
+        $pdf = Pdf::loadView('admin.attendances.pdf', [
+            'rows' => $this->reportRows($request),
+            'summary' => [
+                'present' => (clone $this->reportQuery($request))->where('status', 'present')->count(),
+                'late' => (clone $this->reportQuery($request))->where('status', 'late')->count(),
+                'leave' => (clone $this->reportQuery($request))->whereIn('status', ['permission', 'sick', 'leave'])->count(),
+                'absent' => (clone $this->reportQuery($request))->where('status', 'absent')->count(),
+                'outside_radius' => (clone $this->reportQuery($request))->where('location_status', 'outside_radius')->count(),
+            ],
+            'filters' => $request->only(['start_date', 'end_date', 'user_id', 'department_id', 'status', 'location_status']),
+            'generatedAt' => now(),
+        ])->setPaper('a4', 'landscape');
 
         return $pdf->download('laporan-absensi.pdf');
     }

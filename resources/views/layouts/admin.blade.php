@@ -22,6 +22,7 @@
             ['Absensi Hari Ini', 'admin.attendances.today', 'admin/attendances/today', 'M9 12l2 2 4-5M4 5h16v16H4z'],
             ['Laporan', 'admin.attendances.reports', 'admin/attendances/reports*', 'M6 20V4h8l4 4v12H6Zm8-16v5h5'],
             ['Izin & Cuti', 'admin.leave-requests.index', 'admin/leave-requests*', 'M8 7h8M8 11h8M8 15h5M5 3h14v18H5z'],
+            ['Audit Log', 'admin.audit-logs.index', 'admin/audit-logs*', 'M12 8v4l3 2M5 5h14v14H5zM8 5V3h8v2'],
             ['Pengaturan', 'profile.edit', 'profile', 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM19.4 15a1.7 1.7 0 0 0 .34 1.88l.05.06-1.9 3.3-.08-.03a1.7 1.7 0 0 0-1.84.4l-.05.05a1.7 1.7 0 0 0-.48 1.34H8.56a1.7 1.7 0 0 0-.48-1.34l-.05-.05a1.7 1.7 0 0 0-1.84-.4l-.08.03-1.9-3.3.05-.06A1.7 1.7 0 0 0 4.6 15H4v-6h.6a1.7 1.7 0 0 0-.34-1.88l-.05-.06 1.9-3.3.08.03a1.7 1.7 0 0 0 1.84-.4l.05-.05A1.7 1.7 0 0 0 8.56 2h6.88a1.7 1.7 0 0 0 .48 1.34l.05.05a1.7 1.7 0 0 0 1.84.4l.08-.03 1.9 3.3-.05.06A1.7 1.7 0 0 0 19.4 9h.6v6h-.6Z'],
         ];
     @endphp
